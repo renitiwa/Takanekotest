@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-width=1.0">
+<title>たかねこちゃんねる 公式サイト</title>
+<style>
+    /* 1. keifont.ttf の読み込み */
+    @font-face {
+        font-family: 'keifont';
+        src: url('keifont.ttf') format('truetype');
+    }
+
+    /* 全体の可愛いデザイン設計 */
+    body {
+        font-family: 'keifont', 'Helvetica Neue', Arial, sans-serif;
+        background-color: #fff0f5; /* ラベンダーブラッシュ */
+        /* 水玉模様の背景 */
+        background-image: 
+            radial-gradient(#ffb6c1 15%, transparent 16%),
+            radial-gradient(#ffb6c1 15%, transparent 16%);
+        background-size: 40px 40px;
+        background-position: 0 0, 20px 20px;
+        color: #555;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* ヘッダー部分 */
+    .header {
+        text-align: center;
+        padding: 60px 20px;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 4px 15px rgba(255, 182, 193, 0.5);
+        border-bottom: 4px dashed #ffb6c1;
+    }
+
+    /* タイトル文字の高視認性ポップエフェクト（縁取り＆ドロップシャドウ） */
+    .site-title {
+        font-size: 3.5rem;
+        color: #fff;
+        text-shadow: 
+            -3px -3px 0 #ff69b4,  
+             3px -3px 0 #ff69b4,
+            -3px  3px 0 #ff69b4,
+             3px  3px 0 #ff69b4,
+             6px  6px 0px rgba(0,0,0,0.15);
+        margin: 0;
+        letter-spacing: 3px;
+        animation: float 2.5s infinite ease-in-out;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    /* 動画一覧のグリッド */
+    .video-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+    }
+
+    /* 動画カード */
+    .video-card {
+        background: #fff;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(255, 182, 193, 0.3);
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: pointer;
+        border: 4px solid #ffe4e1;
+    }
+
+    .video-card:hover {
+        transform: scale(1.05) translateY(-5px);
+        border-color: #ffb6c1;
+        box-shadow: 0 15px 30px rgba(255, 105, 180, 0.4);
+    }
+
+    .thumbnail {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%; /* 16:9比率 */
+        background-color: #fce4ec;
+    }
+
+    .thumbnail img {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        object-fit: cover;
+    }
+
+    .play-icon {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60px; height: 60px;
+        background: rgba(255, 105, 180, 0.85);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-size: 28px;
+        opacity: 0;
+        transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .video-card:hover .play-icon {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .video-info {
+        padding: 20px;
+    }
+
+    .video-title {
+        font-size: 1.15rem;
+        margin: 0;
+        color: #d81b60;
+        line-height: 1.5;
+        /* 2行で省略する設定 */
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .date-badge {
+        display: inline-block;
+        background: #ffb6c1;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        margin-top: 12px;
+    }
+
+    /* モーダルウィンドウ（動画視聴用） */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(255, 240, 245, 0.9); /* 可愛く少しピンクがかった半透明 */
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+        position: relative;
+        width: 90%;
+        max-width: 900px;
+        background: #fff;
+        padding: 15px;
+        border-radius: 20px;
+        border: 5px solid #ffb6c1;
+        box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+    }
+
+    .close-btn {
+        position: absolute;
+        top: -50px; right: 0;
+        color: #ff69b4;
+        font-size: 40px;
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-family: 'keifont', sans-serif;
+        text-shadow: 2px 2px 0 #fff;
+        transition: transform 0.2s;
+    }
+    
+    .close-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .iframe-container {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%;
+    }
+
+    .iframe-container iframe {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        border-radius: 10px;
+    }
+
+    /* ローディング表示 */
+    .loading {
+        text-align: center;
+        color: #d81b60;
+        font-size: 1.5rem;
+        grid-column: 1 / -1;
+    }
+</style>
+</head>
+<body>
+
+    <header class="header">
+        <h1 class="site-title">たかねこちゃんねる</h1>
+    </header>
+
+    <div class="container">
+        <div id="video-grid" class="video-grid">
+            <div class="loading">動画データを読み込み中…🐈🐾</div>
+        </div>
+    </div>
+
+    <!-- サイト内で視聴するためのモーダル -->
+    <div id="videoModal" class="modal" onclick="closeVideo(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeVideo(event)">✖</button>
+            <div class="iframe-container">
+                <iframe id="youtubeFrame" src="" frameborder="0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 2. YouTube Data API の設定
+        // ==========================================
+        // ※Google Cloud Consoleから取得したAPIキーを入力してください
+        const API_KEY = 'YOUR_YOUTUBE_API_KEY';
+        
+        // ※@takaneko_ch のチャンネルID（UCから始まる文字列）を入力してください
+        const CHANNEL_ID = 'YOUR_CHANNEL_ID'; 
+
+        async function fetchVideos() {
+            const grid = document.getElementById('video-grid');
+            
+            // APIキーが初期設定のままの場合は警告メッセージを表示
+            if (API_KEY === 'YOUR_YOUTUBE_API_KEY') {
+                grid.innerHTML = '<div class="loading">APIキーとチャンネルIDをJavaScript内に設定してください。</div>';
+                return;
+            }
+
+            // 動画とライブアーカイブを新しい順で取得するエンドポイント
+            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${CHANNEL_ID}&maxResults=12&order=date&type=video&key=${API_KEY}`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.items && data.items.length > 0) {
+                    grid.innerHTML = ''; // ローディング文字をクリア
+                    
+                    data.items.forEach(item => {
+                        const videoId = item.id.videoId;
+                        const title = item.snippet.title;
+                        const thumb = item.snippet.thumbnails.high.url;
+                        const date = new Date(item.snippet.publishedAt).toLocaleDateString('ja-JP');
+                        
+                        // DOM要素の生成（コンポーネント化）
+                        const card = document.createElement('div');
+                        card.className = 'video-card';
+                        card.onclick = () => openVideo(videoId);
+                        
+                        card.innerHTML = `
+                            <div class="thumbnail">
+                                <img src="${thumb}" alt="サムネイル">
+                                <div class="play-icon">▶︎</div>
+                            </div>
+                            <div class="video-info">
+                                <h3 class="video-title">${title}</h3>
+                                <span class="date-badge">${date}</span>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                } else {
+                    grid.innerHTML = '<div class="loading">動画が見つかりませんでした。</div>';
+                }
+            } catch (error) {
+                console.error('動画の取得に失敗しました:', error);
+                grid.innerHTML = '<div class="loading">データの読み込みに失敗しました。</div>';
+            }
+        }
+
+        // ==========================================
+        // 3. 動画再生用 モーダル制御
+        // ==========================================
+        function openVideo(videoId) {
+            const modal = document.getElementById('videoModal');
+            const iframe = document.getElementById('youtubeFrame');
+            // autoplay=1を付与してクリックと同時に再生開始
+            iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+            modal.style.display = 'flex';
+        }
+
+        function closeVideo(e) {
+            const modal = document.getElementById('videoModal');
+            const iframe = document.getElementById('youtubeFrame');
+            iframe.src = ''; // srcを空にして動画を停止
+            modal.style.display = 'none';
+        }
+
+        // ページを開いた時、または更新されるたびにAPIを叩いて最新情報を取得
+        window.onload = fetchVideos;
+    </script>
+</body>
+</html>
